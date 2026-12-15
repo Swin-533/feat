@@ -482,6 +482,94 @@
       grid-template-columns: 1fr;
     }
   }
+  /* Вид «список + панель» */
+  .feats-layout[data-view="list"] {
+    display: grid;
+    grid-template-columns: minmax(240px, 340px) 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .feats-layout[data-view="list"] .cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .feats-layout[data-view="cards"] .feat-detail {
+    display: none;
+  }
+  .feat-list-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid transparent;
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .feat-list-item:hover {
+    border-color: var(--accent);
+  }
+  .feat-list-item.active {
+    background: var(--surface-alt);
+    border-color: var(--accent);
+    border-left-width: 4px;
+  }
+  .fli-name {
+    font-weight: 600;
+  }
+  .fli-en {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+  .feat-detail {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    border-radius: 8px;
+  }
+  .detail-back {
+    display: none;
+    align-self: flex-start;
+    margin-bottom: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-alt);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .feat-card .feat-actions {
+    flex-wrap: wrap;
+    margin-top: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .feats-layout[data-view="list"] {
+      grid-template-columns: 1fr;
+    }
+    .feats-layout[data-view="list"] .feat-detail {
+      display: none;
+      position: static;
+      max-height: none;
+    }
+    .feats-layout[data-view="list"].has-selection .feat-detail {
+      display: block;
+    }
+    .feats-layout[data-view="list"].has-selection .cards-grid {
+      display: none;
+    }
+    .detail-back {
+      display: inline-flex;
+    }
+  }
 </style>
 </head>
 <body>
@@ -518,6 +606,11 @@
         <button type="button" class="chip" data-cat="skill">Владение навыком</button>
         <button type="button" class="chip" data-cat="magic">Заклинания</button>
         <button type="button" class="chip" data-cat="armor_weapon">Доспехи / Оружие</button>
+      </div>
+      <div class="filters-row view-row">
+        <span class="filter-label">Вид:</span>
+        <button type="button" class="chip active" data-view="cards">Карточки</button>
+        <button type="button" class="chip" data-view="list">Список</button>
       </div>
       <div class="feat-actions">
         <button type="button" class="nav-btn" id="addFeatBtn">＋ Предложить черту</button>
@@ -574,7 +667,10 @@
       <div>Быстрый поиск: <strong>Ctrl+F</strong> или строка фильтра выше</div>
     </div>
 
-    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="feats-layout" id="featsLayout" data-view="cards">
+      <div class="cards-grid" id="cardsGrid"></div>
+      <aside class="feat-detail" id="featDetail"></aside>
+    </div>
   </section>
 
   <!-- Вкладка: Общие правила и обозначения -->
@@ -668,6 +764,12 @@ const searchInput = document.getElementById('searchInput');
 const resetBtn = document.getElementById('resetBtn');
 const counterText = document.getElementById('counterText');
 const alphaBar = document.getElementById('alphaBar');
+const featsLayout = document.getElementById('featsLayout');
+const featDetail = document.getElementById('featDetail');
+
+let viewMode = 'cards';
+try { viewMode = localStorage.getItem('dnd-feat-view') === 'list' ? 'list' : 'cards'; } catch {}
+let selectedFeat = null;
 
 function featToPlainText(feat) {
   const temp = document.createElement('div');
@@ -702,7 +804,117 @@ async function copyText(text) {
   if (!copied) throw new Error('Браузер не разрешил копирование');
 }
 
-cardsGrid.addEventListener('click', async event => {
+function featCardHtml(feat, { back = false } = {}) {
+  const index = FEATS.indexOf(feat);
+  return `
+    <article class="feat-card">
+      ${back ? '<button type="button" class="detail-back" data-close-detail>← К списку</button>' : ''}
+      <div class="feat-header">
+        <h2 class="feat-title">${escapeHtml(feat.ru)}</h2>
+      </div>
+      ${feat.en ? `<div class="feat-en">[${escapeHtml(feat.en)}]</div>` : ''}
+      <div class="feat-req">
+        <strong>Предварительное условие:</strong> ${escapeHtml(feat.req)}
+      </div>
+      <div class="feat-body">${feat.desc}</div>
+      <div class="feat-actions">
+        <button type="button" class="copy-feat-btn" data-copy-feat="${index}">Скопировать</button>
+        <button type="button" data-request-delete="${index}">Предложить удаление</button>
+      </div>
+    </article>
+  `;
+}
+
+function renderDetail() {
+  featsLayout.classList.toggle('has-selection', viewMode === 'list' && !!selectedFeat);
+  featDetail.innerHTML = selectedFeat
+    ? featCardHtml(selectedFeat, { back: true })
+    : '<div class="empty-state">Выберите черту из списка слева.</div>';
+  featDetail.scrollTop = 0;
+}
+
+function markActiveListItem() {
+  const index = selectedFeat ? String(FEATS.indexOf(selectedFeat)) : null;
+  cardsGrid.querySelectorAll('.feat-list-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.selectFeat === index);
+  });
+}
+
+function selectFeat(index) {
+  const feat = FEATS[index];
+  if (!feat) return;
+  selectedFeat = feat;
+  markActiveListItem();
+  renderDetail();
+  if (window.matchMedia('(max-width: 860px)').matches) {
+    featsLayout.scrollIntoView({ block: 'start' });
+  }
+}
+
+function closeDetail() {
+  selectedFeat = null;
+  markActiveListItem();
+  renderDetail();
+}
+
+function applyViewUi() {
+  featsLayout.dataset.view = viewMode;
+  document.querySelectorAll('.chip[data-view]').forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.view === viewMode);
+  });
+  renderDetail();
+}
+
+function setView(mode) {
+  viewMode = mode === 'list' ? 'list' : 'cards';
+  selectedFeat = null;
+  try { localStorage.setItem('dnd-feat-view', viewMode); } catch {}
+  applyViewUi();
+  render();
+}
+
+document.querySelectorAll('.chip[data-view]').forEach(chip => {
+  chip.addEventListener('click', () => setView(chip.dataset.view));
+});
+
+function requestDelete(feat) {
+  const repo = getRepo();
+  if (!repo) {
+    alert('Не удалось определить репозиторий. Впишите его в константу GITHUB_REPO в коде сайта.');
+    return;
+  }
+
+  const body = [
+    '### Черта для удаления', feat.ru, '',
+    '### Причина', '(напишите, почему черту нужно удалить)'
+  ].join('\n');
+
+  window.open(
+    `https://github.com/${repo}/issues/new?title=${encodeURIComponent('Удалить черту: ' + feat.ru)}&body=${encodeURIComponent(body)}`,
+    '_blank',
+    'noopener'
+  );
+}
+
+featsLayout.addEventListener('click', async event => {
+  const selectButton = event.target.closest('[data-select-feat]');
+  if (selectButton) {
+    selectFeat(Number(selectButton.dataset.selectFeat));
+    return;
+  }
+
+  if (event.target.closest('[data-close-detail]')) {
+    closeDetail();
+    return;
+  }
+
+  const deleteButton = event.target.closest('[data-request-delete]');
+  if (deleteButton) {
+    const feat = FEATS[Number(deleteButton.dataset.requestDelete)];
+    if (feat) requestDelete(feat);
+    return;
+  }
+
   const button = event.target.closest('[data-copy-feat]');
   if (!button) return;
 
@@ -802,23 +1014,17 @@ function render() {
     return;
   }
 
-  cardsGrid.innerHTML = filtered.map(feat => `
-    <article class="feat-card">
-      <div class="feat-header">
-        <h2 class="feat-title">${escapeHtml(feat.ru)}</h2>
-      </div>
-      ${feat.en ? `<div class="feat-en">[${escapeHtml(feat.en)}]</div>` : ''}
-      <div class="feat-req">
-        <strong>Предварительное условие:</strong> ${escapeHtml(feat.req)}
-      </div>
-      <div class="feat-body">${feat.desc}</div>
-      <div class="feat-actions">
-        <button type="button" class="copy-feat-btn" data-copy-feat="${FEATS.indexOf(feat)}">
-          Скопировать
-        </button>
-      </div>
-    </article>
-  `).join('');
+  if (viewMode === 'list') {
+    cardsGrid.innerHTML = filtered.map(feat => `
+      <button type="button" class="feat-list-item${feat === selectedFeat ? ' active' : ''}"
+              data-select-feat="${FEATS.indexOf(feat)}">
+        <span class="fli-name">${escapeHtml(feat.ru)}</span>
+        ${feat.en ? `<span class="fli-en">${escapeHtml(feat.en)}</span>` : ''}
+      </button>
+    `).join('');
+  } else {
+    cardsGrid.innerHTML = filtered.map(feat => featCardHtml(feat)).join('');
+  }
 }
 
 // Обработчики поиска и фильтров
@@ -833,9 +1039,9 @@ deepSearch.addEventListener('change', () => {
   render();
 });
 
-document.querySelectorAll('.chip').forEach(chip => {
+document.querySelectorAll('.chip[data-cat]').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.chip[data-cat]').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     state.category = chip.dataset.cat;
     render();
@@ -846,7 +1052,7 @@ resetBtn.addEventListener('click', () => {
   state = { query: '', category: 'all', letter: 'ALL', deep: false };
   searchInput.value = '';
   deepSearch.checked = false;
-  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === 'all'));
+  document.querySelectorAll('.chip[data-cat]').forEach(c => c.classList.toggle('active', c.dataset.cat === 'all'));
   document.querySelectorAll('.alpha-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
   render();
 });
@@ -975,6 +1181,7 @@ themeToggle.addEventListener('click', () => {
 // Запуск
 if (location.hash) switchTab(location.hash.replace('#', ''));
 
+applyViewUi();
 cardsGrid.innerHTML = '<div class="empty-state">Загрузка черт…</div>';
 loadFeats()
   .then(() => {
