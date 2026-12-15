@@ -42,5 +42,5 @@ def main():
     print(f'Удалена черта: {name}')
 
 
-if name == 'main':
+if __name__ == '__main__':
     main()
