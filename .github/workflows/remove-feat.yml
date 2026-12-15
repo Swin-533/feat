@@ -1,7 +1,5 @@
-name: Add approved feat
+name: Remove approved feat
 
-# Срабатывает, когда на обращение (Issue) ставят метку.
-# Метки могут ставить только люди с правами на репозиторий, то есть вы.
 on:
   issues:
     types: [labeled]
@@ -15,8 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  add-feat:
-    if: github.event.label.name == 'approved'
+  remove-feat:
+    if: github.event.label.name == 'remove'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -24,26 +22,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Add feat to feats.json
+      - name: Remove feat from feats.json
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
-        run: python3 .github/scripts/add_feat.py
+        run: python3 .github/scripts/remove_feat.py
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add feats.json
-          git commit -m "Добавлена черта из обращения #${ISSUE_NUMBER}"
+          git commit -m "Удалена черта по обращению #${ISSUE_NUMBER}"
           git push
 
       - name: Close issue
         run: >
           gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY"
-          --comment "Черта добавлена в feats.json. На сайте она появится через пару минут."
+          --comment "Черта удалена из feats.json. С сайта она пропадёт через пару минут."
 
       - name: Report failure
         if: failure()
         run: >
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY"
-          --body "Не удалось добавить черту автоматически. Подробности смотрите во вкладке Actions."
+          --body "Не удалось удалить черту автоматически. Подробности смотрите во вкладке Actions."
