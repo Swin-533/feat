@@ -528,10 +528,13 @@
     font-style: italic;
     color: var(--text-muted);
   }
+  .feats-layout {
+    scroll-margin-top: calc(var(--header-h, 80px) + 0.5rem);
+  }
   .feat-detail {
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    top: calc(var(--header-h, 80px) + 1rem);
+    max-height: calc(100vh - var(--header-h, 80px) - 2rem);
     overflow-y: auto;
     border-radius: 8px;
   }
@@ -771,17 +774,94 @@ let viewMode = 'cards';
 try { viewMode = localStorage.getItem('dnd-feat-view') === 'list' ? 'list' : 'cards'; } catch {}
 let selectedFeat = null;
 
-function featToPlainText(feat) {
+// Текст черты в виде Markdown: **жирный**, *курсив*, __подчёркнутый__.
+// Его понимают Discord, Telegram, Obsidian и подобные программы.
+function nodeToMarkdown(node) {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent.replace(/\s+/g, ' ');
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+  const inner = () => Array.from(node.childNodes).map(nodeToMarkdown).join('');
+
+  switch (node.tagName.toLowerCase()) {
+    case 'strong':
+    case 'b':
+      return `**${inner().trim()}**`;
+    case 'em':
+    case 'i':
+      return `*${inner().trim()}*`;
+    case 'u':
+      return `__${inner().trim()}__`;
+    case 'br':
+      return '\n';
+    case 'p':
+      return inner().trim() + '\n\n';
+    case 'ul':
+      return Array.from(node.children).map(li => '- ' + nodeToMarkdown(li).trim()).join('\n') + '\n\n';
+    case 'ol':
+      return Array.from(node.children).map((li, i) => `${i + 1}. ` + nodeToMarkdown(li).trim()).join('\n') + '\n\n';
+    case 'table': {
+      const rows = Array.from(node.querySelectorAll('tr')).map(tr =>
+        '| ' + Array.from(tr.children).map(cell =>
+          nodeToMarkdown(cell).trim().replace(/\|/g, '\\|')
+        ).join(' | ') + ' |'
+      );
+      if (rows.length > 1) {
+        const columns = node.querySelector('tr').children.length;
+        rows.splice(1, 0, '|' + ' --- |'.repeat(columns));
+      }
+      return rows.join('\n') + '\n\n';
+    }
+    default:
+      return inner();
+  }
+}
+
+function featToMarkdown(feat) {
   const temp = document.createElement('div');
   temp.innerHTML = feat.desc;
-  const description = temp.textContent || '';
 
   return [
-    `${feat.ru}${feat.en ? ` [${feat.en}]` : ''}`,
-    `Предварительное условие: ${feat.req}`,
+    `**${feat.ru}**${feat.en ? ` *[${feat.en}]*` : ''}`,
+    `**Предварительное условие:** ${feat.req}`,
     '',
-    description.trim()
+    nodeToMarkdown(temp).replace(/\n{3,}/g, '\n\n').trim()
   ].join('\n');
+}
+
+// Текст черты с оформлением для Word, Google Docs и других редакторов
+function featToHtml(feat) {
+  const desc = feat.desc.replace(/<table/g, '<table border="1" cellspacing="0" cellpadding="4"');
+  return `<p><b>${escapeHtml(feat.ru)}</b>${feat.en ? ` <i>[${escapeHtml(feat.en)}]</i>` : ''}</p>` +
+    `<p><b>Предварительное условие:</b> ${escapeHtml(feat.req)}</p>` +
+    desc;
+}
+
+// Кладёт в буфер сразу два варианта: с оформлением (HTML) и Markdown как обычный текст
+async function copyFeat(feat) {
+  const html = featToHtml(feat);
+  const text = featToMarkdown(feat);
+
+  if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([html], { type: 'text/html' }),
+        'text/plain': new Blob([text], { type: 'text/plain' })
+      })]);
+      return;
+    } catch {}
+  }
+
+  // Запасной способ для браузеров без ClipboardItem
+  const onCopy = event => {
+    event.clipboardData.setData('text/html', html);
+    event.clipboardData.setData('text/plain', text);
+    event.preventDefault();
+  };
+  document.addEventListener('copy', onCopy);
+  const copied = document.execCommand('copy');
+  document.removeEventListener('copy', onCopy);
+
+  if (!copied) await copyText(text);
 }
 
 async function copyText(text) {
@@ -924,7 +1004,7 @@ featsLayout.addEventListener('click', async event => {
   const originalText = button.textContent;
 
   try {
-    await copyText(featToPlainText(feat));
+    await copyFeat(feat);
     button.textContent = 'Скопировано!';
     setTimeout(() => { button.textContent = originalText; }, 1200);
   } catch {
@@ -1177,6 +1257,17 @@ themeToggle.addEventListener('click', () => {
   document.documentElement.setAttribute('data-theme', next);
   try { localStorage.setItem('dnd-feat-theme', next); } catch {}
 });
+
+// Высота шапки нужна, чтобы панель черты не пряталась под ней
+function updateHeaderOffset() {
+  const header = document.querySelector('header');
+  if (header) {
+    document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  }
+}
+updateHeaderOffset();
+window.addEventListener('resize', updateHeaderOffset);
+window.addEventListener('load', updateHeaderOffset);
 
 // Запуск
 if (location.hash) switchTab(location.hash.replace('#', ''));
