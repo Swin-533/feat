@@ -238,7 +238,7 @@
     gap: 1rem;
     align-items: start;
   }
-  .feats-layout[data-view="list"] .cards-grid { display: flex; flex-direction: column; gap: 0.35rem; }
+  .feats-layout[data-view="list"] .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; align-items: start; }
   .feats-layout[data-view="cards"] .feat-detail { display: none; }
   .feat-detail {
     position: sticky;
@@ -331,6 +331,7 @@
   }
 
   @media (max-width: 860px) {
+    .feats-layout[data-view="list"] .cards-grid { grid-template-columns: 1fr; }
     .feats-layout[data-view="list"] { grid-template-columns: 1fr; }
     .feats-layout[data-view="list"] .feat-detail { display: none; position: static; max-height: none; }
     .feats-layout[data-view="list"].has-selection .feat-detail { display: block; }
@@ -392,6 +393,7 @@
       <span class="filter-label" style="min-width:auto">Вид:</span>
       <button type="button" class="chip active" data-view="cards">Карточки</button>
       <button type="button" class="chip" data-view="list">Список</button>
+      <button type="button" class="btn" id="toggleFiltersBtn">Скрыть фильтры</button>
       <button type="button" class="btn" id="addFeatBtn" style="margin-left:auto">＋ Предложить черту</button>
     </div>
   </section>
@@ -1085,6 +1087,8 @@ filtersBox.querySelector('summary').addEventListener('click', () => {
     try { localStorage.setItem('dnd-feat-filters', filtersBox.open ? 'open' : 'closed'); } catch {}
   }, 0);
 });
+const toggleFiltersBtn = document.getElementById('toggleFiltersBtn');
+toggleFiltersBtn.addEventListener('click', () => { const hidden = filtersBox.hidden = !filtersBox.hidden; toggleFiltersBtn.textContent = hidden ? 'Показать фильтры' : 'Скрыть фильтры'; });
 
 // === Предложение новой черты через GitHub Issues ===
 const featEditor = document.getElementById('featEditor');
