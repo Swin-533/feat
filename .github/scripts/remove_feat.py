@@ -10,11 +10,24 @@ import sys
 from pathlib import Path
 
 FEATS_FILE = Path('feats.json')
+FEATS_DIR = Path('feats-data')
+MANIFEST_FILE = Path('feats-manifest.json')
 
 
 def fail(message):
     print(f'Ошибка: {message}', file=sys.stderr)
     sys.exit(1)
+
+
+def sync_split_files(feats):
+    for path in FEATS_DIR.glob('*.json'):
+        path.unlink()
+    files = []
+    for feat in feats:
+        path = FEATS_DIR / f"{re.sub(r'[^\w]+', '-', feat['ru'].lower(), flags=re.UNICODE).strip('-')}.json"
+        path.write_text(json.dumps(feat, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        files.append(path.as_posix())
+    MANIFEST_FILE.write_text(json.dumps(sorted(files), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def get_target_name(body):
@@ -39,6 +52,7 @@ def main():
         json.dumps(kept, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
+    sync_split_files(kept)
     print(f'Удалена черта: {name}')
 
 

@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 
 FEATS_FILE = Path('feats.json')
+FEATS_DIR = Path('feats-data')
+MANIFEST_FILE = Path('feats-manifest.json')
 ALLOWED_CATEGORIES = {'none', 'stat', 'skill', 'magic', 'armor_weapon'}
 HEADINGS = {
     'Название на русском': 'ru',
@@ -61,6 +63,23 @@ def to_html(text):
     return ''.join(parts)
 
 
+def slug(value):
+    value = re.sub(r'[^\w]+', '-', value.lower(), flags=re.UNICODE).strip('-')
+    return value or 'feat'
+
+
+def sync_split_files(feats):
+    FEATS_DIR.mkdir(exist_ok=True)
+    for path in FEATS_DIR.glob('*.json'):
+        path.unlink()
+    files = []
+    for feat in feats:
+        path = FEATS_DIR / f"{slug(feat['ru'])}.json"
+        path.write_text(json.dumps(feat, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        files.append(path.as_posix())
+    MANIFEST_FILE.write_text(json.dumps(sorted(files), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
 def main():
     body = os.environ.get('ISSUE_BODY', '')
     data = parse_body(body)
@@ -97,6 +116,7 @@ def main():
         json.dumps(feats, ensure_ascii=False, indent=2) + '\n',
         encoding='utf-8',
     )
+    sync_split_files(feats)
     print(f'Добавлена черта: {ru}')
 
 
