@@ -137,6 +137,9 @@
     cursor: pointer;
   }
   .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.65rem; }
+  .filters > .filter-group { flex-wrap: nowrap; align-items: flex-start; }
+  .filters > .filter-group > .filter-label { flex: 0 0 8.2rem; padding-top: .3rem; }
+  .filters > .filter-group > .filter-group { flex: 1 1 auto; min-width: 0; }
   .filter-label {
     font-size: 0.82rem;
     font-weight: 600;
@@ -342,6 +345,8 @@
     .cards-grid { grid-template-columns: 1fr; }
     .form-grid { grid-template-columns: 1fr; }
     .filter-label { min-width: 100%; }
+    .filters > .filter-group { flex-wrap: wrap; }
+    .filters > .filter-group > .filter-label { flex-basis: 100%; }
   }
 </style>
 </head>
