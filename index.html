@@ -136,17 +136,6 @@
     color: var(--text-muted);
     cursor: pointer;
   }
-  details.filters > summary {
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: var(--accent);
-    list-style: none;
-    padding: 0.15rem 0;
-  }
-  details.filters > summary::-webkit-details-marker { display: none; }
-  details.filters > summary::before { content: "▸ "; }
-  details.filters[open] > summary::before { content: "▾ "; }
   .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.65rem; }
   .filter-label {
     font-size: 0.82rem;
@@ -256,6 +245,10 @@
     border-radius: 8px;
     color: var(--text-muted);
   }
+  .feat-list-row { display: flex; gap: .35rem; min-width: 0; }
+  .feat-list-row .feat-list-item { flex: 1; min-width: 0; }
+  .fav-btn { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 1.3rem; padding: .3rem .6rem; }
+  .fav-btn:hover, .fav-btn.on { color: var(--accent); border-color: var(--accent); }
   .feat-list-item {
     display: flex;
     flex-direction: column;
@@ -381,19 +374,19 @@
       <input type="checkbox" id="deepSearch"> Искать также в требованиях и тексте черты
     </label>
 
-    <details class="filters" id="filtersBox">
-      <summary id="filtersSummary">Фильтры</summary>
+    <button type="button" class="chip" id="favChip" aria-pressed="false">Избранное (0)</button>
+    <div class="filters" id="filtersBox">
       <div class="filter-group"><span class="filter-label">Требования:</span><span id="reqChips" class="filter-group" style="margin:0"></span></div>
       <div class="filter-group"><span class="filter-label" title="Что черта даёт персонажу">Владения:</span><span id="profChips" class="filter-group" style="margin:0"></span></div>
       <div class="filter-group"><span class="filter-label" title="Черты, повышающие характеристику на 1">Бонус к хар-ке:</span><span id="asiChips" class="filter-group" style="margin:0"></span></div>
       <div class="filter-group"><span class="filter-label" title="Стиль игры и роль">Стиль / роль:</span><span id="roleChips" class="filter-group" style="margin:0"></span></div>
-    </details>
+    </div>
 
     <div class="controls-actions">
       <span class="filter-label" style="min-width:auto">Вид:</span>
       <button type="button" class="chip active" data-view="cards">Карточки</button>
       <button type="button" class="chip" data-view="list">Список</button>
-      <button type="button" class="btn" id="toggleFiltersBtn">Скрыть фильтры</button>
+      <button type="button" class="btn" id="toggleFiltersBtn" aria-controls="filtersBox" aria-expanded="true">Скрыть фильтры</button>
       <button type="button" class="btn" id="addFeatBtn" style="margin-left:auto">＋ Предложить черту</button>
     </div>
   </section>
@@ -649,6 +642,7 @@ function emptyState() {
     query: '',
     letter: 'ALL',
     deep: false,
+    favorites: false,
     reqs: new Set(), profs: new Set(), asi: new Set(), roles: new Set()
   };
 }
@@ -777,6 +771,39 @@ async function copyText(text) {
   if (!copied) throw new Error('Браузер не разрешил копирование');
 }
 
+const FAV_KEY = 'dnd-feat-favs';
+let favSet = new Set();
+try { favSet = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch {}
+function favKey(feat) { return norm(feat.en || feat.ru); }
+function isFav(feat) { return favSet.has(favKey(feat)); }
+function updateFavChip() {
+  const chip = document.getElementById('favChip');
+  chip.textContent = `Избранное (${FEATS.filter(isFav).length})`;
+  chip.classList.toggle('active', state.favorites);
+  chip.setAttribute('aria-pressed', String(state.favorites));
+}
+function favButtonHtml(feat) {
+  const on = isFav(feat);
+  const label = on ? 'Убрать из избранного' : 'Добавить в избранное';
+  return `<button type="button" class="fav-btn${on ? ' on' : ''}" data-fav="${FEATS.indexOf(feat)}" aria-pressed="${on}" aria-label="${label}" title="${label}">${on ? '★' : '☆'}</button>`;
+}
+function toggleFav(index) {
+  const feat = FEATS[index];
+  if (!feat) return;
+  const key = favKey(feat);
+  if (isFav(feat)) favSet.delete(key); else favSet.add(key);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); } catch {}
+  if (state.favorites && selectedFeat === feat && !isFav(feat)) closeDetail();
+  render();
+  if (selectedFeat) renderDetail();
+}
+document.getElementById('favChip').addEventListener('click', () => {
+  state.favorites = !state.favorites;
+  if (state.favorites && selectedFeat && !isFav(selectedFeat)) closeDetail();
+  updateFiltersSummary();
+  render();
+});
+
 function featCardHtml(feat, { back = false } = {}) {
   const index = FEATS.indexOf(feat);
   return `
@@ -784,6 +811,7 @@ function featCardHtml(feat, { back = false } = {}) {
       ${back ? '<button type="button" class="btn detail-back" data-close-detail>← К списку</button>' : ''}
       <div class="feat-header">
         <h2 class="feat-title">${escapeHtml(feat.ru)}</h2>
+        ${favButtonHtml(feat)}
       </div>
       ${feat.en ? `<div class="feat-en">[${escapeHtml(feat.en)}]</div>` : ''}
       <div class="feat-req">
@@ -870,6 +898,8 @@ function requestDelete(feat) {
 }
 
 featsLayout.addEventListener('click', async event => {
+  const favButton = event.target.closest('[data-fav]');
+  if (favButton) { toggleFav(Number(favButton.dataset.fav)); return; }
   const selectButton = event.target.closest('[data-select-feat]');
   if (selectButton) {
     selectFeat(Number(selectButton.dataset.selectFeat));
@@ -963,12 +993,15 @@ const FILTER_GROUPS = [
 ];
 
 function activeFilterCount() {
-  return FILTER_GROUPS.reduce((sum, group) => sum + state[group.key].size, 0);
+  return FILTER_GROUPS.reduce((sum, group) => sum + state[group.key].size, 0) + Number(state.favorites);
 }
 
 function updateFiltersSummary() {
   const count = activeFilterCount();
-  document.getElementById('filtersSummary').textContent = count ? `Фильтры (${count})` : 'Фильтры';
+  const hidden = document.getElementById('filtersBox').hidden;
+  const button = document.getElementById('toggleFiltersBtn');
+  button.textContent = `${hidden ? 'Показать фильтры' : 'Скрыть фильтры'}${count ? ` (${count})` : ''}`;
+  button.setAttribute('aria-expanded', String(!hidden));
 }
 
 function buildFilters() {
@@ -1008,12 +1041,14 @@ function syncFilterUi() {
 }
 
 function render() {
+  updateFavChip();
   const tokens = words(state.query);
 
   // rank: 0 — совпало в названии, 1 — только в требованиях/тексте
   const rank = new Map();
 
   const filtered = FEATS.filter(feat => {
+    if (state.favorites && !isFav(feat)) return false;
     for (const group of FILTER_GROUPS) {
       const selected = state[group.key];
       if (selected.size && ![...selected].some(id => feat.tags[group.key].has(id))) return false;
@@ -1040,17 +1075,20 @@ function render() {
 
   if (filtered.length === 0) {
     cardsGrid.innerHTML =
-      '<div class="empty-state">По заданным параметрам черты не найдены. Попробуйте изменить запрос или сбросить фильтры.</div>';
+      state.favorites && !FEATS.some(isFav) ? '<div class="empty-state">В избранном пока нет черт. Нажмите ☆ рядом с нужной чертой.</div>' : '<div class="empty-state">По заданным параметрам черты не найдены. Попробуйте изменить запрос или сбросить фильтры.</div>';
     return;
   }
 
   if (viewMode === 'list') {
     cardsGrid.innerHTML = filtered.map(feat => `
+      <div class="feat-list-row">
       <button type="button" class="feat-list-item${feat === selectedFeat ? ' active' : ''}"
               data-select-feat="${FEATS.indexOf(feat)}">
         <span class="fli-name">${escapeHtml(feat.ru)}</span>
         ${feat.en ? `<span class="fli-en">${escapeHtml(feat.en)}</span>` : ''}
       </button>
+      ${favButtonHtml(feat)}
+      </div>
     `).join('');
   } else {
     cardsGrid.innerHTML = filtered.map(feat => featCardHtml(feat)).join('');
@@ -1080,15 +1118,14 @@ resetBtn.addEventListener('click', () => {
 const filtersBox = document.getElementById('filtersBox');
 let savedFilters = null;
 try { savedFilters = localStorage.getItem('dnd-feat-filters'); } catch {}
-filtersBox.open = savedFilters ? savedFilters === 'open' : window.innerWidth > 700;
-filtersBox.querySelector('summary').addEventListener('click', () => {
-  // после клика состояние details уже изменилось
-  setTimeout(() => {
-    try { localStorage.setItem('dnd-feat-filters', filtersBox.open ? 'open' : 'closed'); } catch {}
-  }, 0);
-});
+filtersBox.hidden = savedFilters ? savedFilters !== 'open' : window.innerWidth <= 700;
 const toggleFiltersBtn = document.getElementById('toggleFiltersBtn');
-toggleFiltersBtn.addEventListener('click', () => { const hidden = filtersBox.hidden = !filtersBox.hidden; toggleFiltersBtn.textContent = hidden ? 'Показать фильтры' : 'Скрыть фильтры'; });
+toggleFiltersBtn.addEventListener('click', () => {
+  filtersBox.hidden = !filtersBox.hidden;
+  try { localStorage.setItem('dnd-feat-filters', filtersBox.hidden ? 'closed' : 'open'); } catch {}
+  updateFiltersSummary();
+});
+updateFiltersSummary();
 
 // === Предложение новой черты через GitHub Issues ===
 const featEditor = document.getElementById('featEditor');
