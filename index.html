@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Сборник черт — D&D 5e</title>
 <script>
-// Тема применяется до отрисовки страницы, чтобы не мигала белая
+// Тема применяется до отрисовки страницы, чтобы не мигала белая.
+// Ключ общий с сайтом заклинаний: тему достаточно выбрать один раз.
 (function () {
   var theme = null;
   try { theme = localStorage.getItem('dnd-feat-theme'); } catch (e) {}
@@ -16,32 +17,6 @@
 })();
 </script>
 <style>
-.copy-feat-btn {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-alt);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.copy-feat-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.feat-card .feat-actions button {
-  padding: 0.45rem 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-alt);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.feat-card .feat-actions button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}	
   :root {
     --bg: #fdfbf7;
     --surface: #ffffff;
@@ -66,32 +41,28 @@
     --badge-bg: #2f2b27;
     --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background-color: var(--bg);
+    background: var(--bg);
     color: var(--text);
     line-height: 1.6;
     transition: background-color 0.2s, color 0.2s;
   }
+  button, input, select, textarea { font: inherit; color: inherit; }
   header {
-    background-color: var(--surface);
+    background: var(--surface);
     border-bottom: 2px solid var(--accent);
-    padding: 1.25rem 1.5rem;
+    padding: 1.1rem 1.5rem;
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: var(--shadow);
   }
   .header-inner {
-    max-width: 1120px;
+    max-width: 1180px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
@@ -100,156 +71,114 @@
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.5rem;
     color: var(--accent);
-    letter-spacing: 0.01em;
   }
-  .nav-tabs {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .nav-btn, .theme-btn {
-    background: var(--surface-alt);
+  .title-block p { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* Навигация между справочниками */
+  .header-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .nav-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .nav-tab {
+    text-decoration: none;
     color: var(--text);
+    background: var(--surface-alt);
     border: 1px solid var(--border);
-    padding: 0.45rem 0.9rem;
     border-radius: 6px;
+    padding: 0.45rem 0.9rem;
     font-size: 0.9rem;
     font-weight: 500;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .nav-tab:hover { border-color: var(--accent); }
+  .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; pointer-events: none; }
+
+  .btn {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
     cursor: pointer;
-    text-decoration: none;
-    transition: all 0.15s;
+    transition: border-color 0.15s, background 0.15s;
   }
-  .nav-btn:hover, .theme-btn:hover {
-    border-color: var(--accent);
-  }
-  .nav-btn.active {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
-  }
-  main {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 1.5rem;
-  }
-  .section {
-    display: none;
-  }
-  .section.active {
-    display: block;
-  }
-  .controls-panel {
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-hover); }
+  main { max-width: 1180px; margin: 0 auto; padding: 1.5rem; }
+
+  /* Панель поиска и фильтров */
+  .controls {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.25rem;
+    padding: 1rem 1.1rem;
     box-shadow: var(--shadow);
+    margin-bottom: 1rem;
   }
-  .search-row {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.85rem;
-  }
+  .search-row { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; }
   .search-input {
     flex: 1;
-    min-width: 240px;
-    padding: 0.6rem 0.9rem;
+    min-width: 0;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.95rem;
   }
-  .search-input:focus {
+  .search-input:focus, .field input:focus, .field select:focus, .field textarea:focus {
     outline: none;
     border-color: var(--accent);
-  }
-  .editor-hint {
-    margin-bottom: 0.9rem;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-  }
-  #fallbackBody {
-    width: 100%;
-    margin-top: 0.75rem;
-    padding: 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg);
-    color: var(--text);
-    font: inherit;
   }
   .search-opt {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.7rem;
     font-size: 0.85rem;
     color: var(--text-muted);
     cursor: pointer;
   }
-  .reset-btn {
-    padding: 0.6rem 1rem;
-    background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    border-radius: 6px;
+  details.filters > summary {
     cursor: pointer;
+    font-weight: 600;
     font-size: 0.9rem;
-  }
-  .reset-btn:hover {
     color: var(--accent);
-    border-color: var(--accent);
+    list-style: none;
+    padding: 0.15rem 0;
   }
-  .filters-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    align-items: center;
-  }
+  details.filters > summary::-webkit-details-marker { display: none; }
+  details.filters > summary::before { content: "▸ "; }
+  details.filters[open] > summary::before { content: "▾ "; }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.65rem; }
   .filter-label {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--text-muted);
-    margin-right: 0.35rem;
+    min-width: 8.2rem;
   }
   .chip {
     background: var(--surface-alt);
     border: 1px solid var(--border);
-    color: var(--text);
-    padding: 0.3rem 0.7rem;
+    padding: 0.25rem 0.65rem;
     border-radius: 999px;
     font-size: 0.82rem;
     cursor: pointer;
     transition: all 0.15s;
   }
-  .chip:hover {
-    border-color: var(--accent);
-  }
-  .chip.active {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
-  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.zero:not(.active) { opacity: 0.5; }
+  .controls-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.9rem; }
   .status-bar {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0.9rem;
     font-size: 0.88rem;
     color: var(--text-muted);
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
-  .alpha-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    margin-bottom: 1.25rem;
-  }
+
+  /* Алфавитный указатель */
+  .alpha-bar { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.9rem; }
   .alpha-btn {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -264,118 +193,59 @@
     align-items: center;
     justify-content: center;
   }
-  .alpha-btn:hover, .alpha-btn.active {
-    background: var(--accent);
-    color: #ffffff;
-    border-color: var(--accent);
-  }
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 1rem;
-  }
-  .feat-card {
+  .alpha-btn:hover, .alpha-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Форма предложения черты */
+  .editor {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 8px;
     padding: 1.1rem 1.2rem;
+    margin-bottom: 1rem;
     box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
   }
-  .feat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin-bottom: 0.35rem;
-  }
-  .feat-title {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--accent);
-  }
-  .feat-en {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-style: italic;
-    margin-bottom: 0.5rem;
-  }
-  .feat-req {
-    display: inline-block;
-    background: var(--badge-bg);
-    color: var(--text);
-    font-size: 0.8rem;
-    padding: 0.25rem 0.55rem;
-    border-radius: 4px;
-    margin-bottom: 0.75rem;
+  .editor[hidden] { display: none; }
+  .editor h2 { font-family: Georgia, serif; color: var(--accent); font-size: 1.15rem; margin-bottom: 0.3rem; }
+  .editor-hint { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 0.9rem; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+  .field.full { grid-column: 1 / -1; }
+  .field input[type="text"], .field textarea {
+    padding: 0.5rem 0.7rem;
+    background: var(--bg);
     border: 1px solid var(--border);
+    border-radius: 6px;
+    font-weight: 400;
   }
-  .feat-req strong {
-    color: var(--accent);
-  }
-  .feat-body {
-    font-size: 0.92rem;
-    color: var(--text);
-  }
-  .feat-body p {
-    margin-bottom: 0.55rem;
-  }
-  .feat-body p:last-child {
-    margin-bottom: 0;
-  }
-  .feat-body ul {
-    padding-left: 1.2rem;
-    margin-bottom: 0.55rem;
-  }
-  .feat-body li {
-    margin-bottom: 0.35rem;
-  }
-  .feat-body table {
+  .field textarea { min-height: 170px; resize: vertical; }
+  .field-note { font-size: 0.78rem; font-weight: 400; color: var(--text-muted); }
+  .editor-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  #fallbackBody {
     width: 100%;
-    border-collapse: collapse;
-    margin: 0.65rem 0;
-    font-size: 0.84rem;
-  }
-  .feat-body th, .feat-body td {
+    margin-top: 0.75rem;
+    padding: 0.6rem;
     border: 1px solid var(--border);
-    padding: 0.4rem 0.55rem;
-    text-align: left;
+    border-radius: 6px;
+    background: var(--bg);
   }
-  .feat-body th {
-    background: var(--surface-alt);
-    font-weight: 600;
+
+  /* Раскладка: карточки или список + панель */
+  .feats-layout { scroll-margin-top: calc(var(--header-h, 80px) + 0.5rem); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1rem; }
+  .feats-layout[data-view="list"] {
+    display: grid;
+    grid-template-columns: minmax(250px, 360px) 1fr;
+    gap: 1rem;
+    align-items: start;
   }
-  .rules-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .feats-layout[data-view="list"] .cards-grid { display: flex; flex-direction: column; gap: 0.35rem; }
+  .feats-layout[data-view="cards"] .feat-detail { display: none; }
+  .feat-detail {
+    position: sticky;
+    top: calc(var(--header-h, 80px) + 1rem);
+    max-height: calc(100vh - var(--header-h, 80px) - 2rem);
+    overflow-y: auto;
     border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: var(--shadow);
-  }
-  .rules-box h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    color: var(--accent);
-    margin-bottom: 0.75rem;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.4rem;
-  }
-  .rules-box h3 {
-    font-size: 1.05rem;
-    margin: 1.1rem 0 0.45rem;
-    color: var(--text);
-  }
-  .rules-box p, .rules-box ul {
-    margin-bottom: 0.75rem;
-    font-size: 0.95rem;
-  }
-  .rules-box ul {
-    padding-left: 1.4rem;
-  }
-  .rules-box li {
-    margin-bottom: 0.35rem;
   }
   .empty-state {
     grid-column: 1 / -1;
@@ -386,192 +256,98 @@
     border-radius: 8px;
     color: var(--text-muted);
   }
-  footer {
-    max-width: 1120px;
-    margin: 2rem auto 1.5rem;
-    padding: 1rem 1.5rem 0;
-    border-top: 1px solid var(--border);
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    text-align: center;
-  }
-  .feat-actions {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    margin-top: 0.85rem;
-  }
-
-  .feat-editor {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 1rem;
-    margin-bottom: 1.25rem;
-    box-shadow: var(--shadow);
-  }
-
-  .feat-editor[hidden] {
-    display: none !important;
-  }
-
-  .feat-editor h2 {
-    color: var(--accent);
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 1.2rem;
-    margin-bottom: 0.8rem;
-  }
-
-  .feat-form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .feat-editor label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-
-  .feat-editor input,
-  .feat-editor select,
-  .feat-editor textarea {
-    width: 100%;
-    padding: 0.6rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg);
-    color: var(--text);
-    font: inherit;
-  }
-
-  .feat-editor textarea {
-    min-height: 130px;
-    resize: vertical;
-  }
-
-  .feat-editor .full-width {
-    grid-column: 1 / -1;
-  }
-
-  .feat-editor button {
-    padding: 0.55rem 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface-alt);
-    color: var(--text);
-    cursor: pointer;
-  }
-
-  .feat-editor button.primary {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-
-  @media (max-width: 600px) {
-    .feat-form-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  @media (max-width: 600px) {
-    .cards-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  /* Вид «список + панель» */
-  .feats-layout[data-view="list"] {
-    display: grid;
-    grid-template-columns: minmax(240px, 340px) 1fr;
-    gap: 1rem;
-    align-items: start;
-  }
-  .feats-layout[data-view="list"] .cards-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-  .feats-layout[data-view="cards"] .feat-detail {
-    display: none;
-  }
   .feat-list-item {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
-    padding: 0.55rem 0.8rem;
+    padding: 0.5rem 0.8rem;
     background: var(--surface);
     border: 1px solid var(--border);
     border-left: 4px solid transparent;
     border-radius: 6px;
-    color: var(--text);
-    font: inherit;
     text-align: left;
     cursor: pointer;
   }
-  .feat-list-item:hover {
-    border-color: var(--accent);
+  .feat-list-item:hover { border-color: var(--accent); }
+  .feat-list-item.active { background: var(--surface-alt); border-color: var(--accent); }
+  .fli-name { font-weight: 600; overflow-wrap: anywhere; }
+  .fli-en { font-size: 0.78rem; font-style: italic; color: var(--text-muted); overflow-wrap: anywhere; }
+
+  /* Карточка черты */
+  .feat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.1rem 1.2rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
   }
-  .feat-list-item.active {
-    background: var(--surface-alt);
-    border-color: var(--accent);
-    border-left-width: 4px;
+  .feat-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+  .feat-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    color: var(--accent);
+    overflow-wrap: anywhere;
   }
-  .fli-name {
-    font-weight: 600;
-  }
-  .fli-en {
-    font-size: 0.78rem;
+  .feat-en {
+    font-size: 0.86rem;
     font-style: italic;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
+    margin-bottom: 0.5rem;
   }
-  .feats-layout {
-    scroll-margin-top: calc(var(--header-h, 80px) + 0.5rem);
-  }
-  .feat-detail {
-    position: sticky;
-    top: calc(var(--header-h, 80px) + 1rem);
-    max-height: calc(100vh - var(--header-h, 80px) - 2rem);
-    overflow-y: auto;
-    border-radius: 8px;
-  }
-  .detail-back {
-    display: none;
+  .feat-req {
     align-self: flex-start;
-    margin-bottom: 0.75rem;
-    padding: 0.4rem 0.75rem;
+    background: var(--badge-bg);
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: var(--surface-alt);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.8rem;
   }
-  .feat-card .feat-actions {
-    flex-wrap: wrap;
-    margin-top: 0.9rem;
+  .feat-req strong { color: var(--accent); }
+  .feat-body { font-size: 0.93rem; }
+  .feat-body p { margin-bottom: 0.6rem; }
+  .feat-body p:last-child { margin-bottom: 0; }
+  .feat-body ul, .feat-body ol { padding-left: 1.3rem; margin-bottom: 0.6rem; }
+  .feat-body li { margin-bottom: 0.3rem; }
+  .feat-body table { border-collapse: collapse; width: 100%; margin: 0.6rem 0; font-size: 0.88rem; }
+  .feat-body th, .feat-body td { border: 1px solid var(--border); padding: 0.35rem 0.6rem; text-align: left; }
+  .feat-body th { background: var(--surface-alt); }
+  .feat-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .feat-actions .btn { font-size: 0.85rem; padding: 0.4rem 0.75rem; }
+  .detail-back { display: none; align-self: flex-start; margin-bottom: 0.75rem; }
+  footer {
+    max-width: 1180px;
+    margin: 1.5rem auto;
+    padding: 1rem 1.5rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
   }
+
   @media (max-width: 860px) {
-    .feats-layout[data-view="list"] {
-      grid-template-columns: 1fr;
-    }
-    .feats-layout[data-view="list"] .feat-detail {
-      display: none;
-      position: static;
-      max-height: none;
-    }
-    .feats-layout[data-view="list"].has-selection .feat-detail {
-      display: block;
-    }
-    .feats-layout[data-view="list"].has-selection .cards-grid {
-      display: none;
-    }
-    .detail-back {
-      display: inline-flex;
-    }
+    .feats-layout[data-view="list"] { grid-template-columns: 1fr; }
+    .feats-layout[data-view="list"] .feat-detail { display: none; position: static; max-height: none; }
+    .feats-layout[data-view="list"].has-selection .feat-detail { display: block; }
+    .feats-layout[data-view="list"].has-selection .cards-grid { display: none; }
+    .detail-back { display: inline-flex; }
+  }
+  @media (max-width: 600px) {
+    header { padding: 0.6rem 1rem; }
+    .header-inner { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+    .title-block h1 { font-size: 1.2rem; }
+    .title-block p { display: none; }
+    .header-right { flex-wrap: nowrap; justify-content: space-between; }
+    .nav-tabs { flex-wrap: nowrap; }
+    main { padding: 1rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .filter-label { min-width: 100%; }
   }
 </style>
 </head>
@@ -581,128 +357,98 @@
   <div class="header-inner">
     <div class="title-block">
       <h1>Сборник черт</h1>
+      <p>Хоумбрю D&amp;D 5e</p>
     </div>
-    <nav class="nav-tabs">
-      <a href="#feats" class="nav-btn active" data-tab="feats">Все черты</a>
-      <a href="#rules" class="nav-btn" data-tab="rules">Общие правила и обозначения</a>
-      <button type="button" class="theme-btn" id="themeToggle" title="Переключить тему">Тема</button>
-    </nav>
+    <div class="header-right">
+      <nav class="nav-tabs" aria-label="Справочники">
+        <a class="nav-tab active" href="./" aria-current="page">Черты</a>
+        <a class="nav-tab" href="https://swin-533.github.io/spells/">Заклинания</a>
+      </nav>
+      <button type="button" class="btn" id="themeToggle" title="Переключить тему">Тема</button>
+    </div>
   </div>
 </header>
 
 <main>
-  <!-- Вкладка: Все черты -->
-  <section id="sec-feats" class="section active">
-    <div class="controls-panel">
-      <div class="search-row">
-        <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию (RU/EN)...">
-        <button type="button" id="resetBtn" class="reset-btn">Сбросить</button>
-      </div>
-      <label class="search-opt">
-        <input type="checkbox" id="deepSearch"> Искать также в требованиях и тексте черты
+  <!-- Поиск, фильтры и переключатель вида -->
+  <section class="controls">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск по названию (RU/EN)..." autocomplete="off">
+      <button type="button" class="btn" id="resetBtn">Сбросить</button>
+    </div>
+    <label class="search-opt">
+      <input type="checkbox" id="deepSearch"> Искать также в требованиях и тексте черты
+    </label>
+
+    <details class="filters" id="filtersBox">
+      <summary id="filtersSummary">Фильтры</summary>
+      <div class="filter-group"><span class="filter-label">Требования:</span><span id="reqChips" class="filter-group" style="margin:0"></span></div>
+      <div class="filter-group"><span class="filter-label" title="Что черта даёт персонажу">Владения:</span><span id="profChips" class="filter-group" style="margin:0"></span></div>
+      <div class="filter-group"><span class="filter-label" title="Черты, повышающие характеристику на 1">Бонус к хар-ке:</span><span id="asiChips" class="filter-group" style="margin:0"></span></div>
+      <div class="filter-group"><span class="filter-label" title="Стиль игры и роль">Стиль / роль:</span><span id="roleChips" class="filter-group" style="margin:0"></span></div>
+    </details>
+
+    <div class="controls-actions">
+      <span class="filter-label" style="min-width:auto">Вид:</span>
+      <button type="button" class="chip active" data-view="cards">Карточки</button>
+      <button type="button" class="chip" data-view="list">Список</button>
+      <button type="button" class="btn" id="addFeatBtn" style="margin-left:auto">＋ Предложить черту</button>
+    </div>
+  </section>
+
+  <form class="editor" id="featEditor" hidden>
+    <h2>Предложить новую черту</h2>
+    <p class="editor-hint">Форма откроет страницу GitHub с готовым обращением. Нужен бесплатный аккаунт GitHub. После проверки черта появится на сайте у всех.</p>
+    <div class="form-grid">
+      <label class="field">Название на русском
+        <input type="text" name="ru" required maxlength="120">
       </label>
-      <div class="filters-row">
-        <span class="filter-label">Требования:</span>
-        <button type="button" class="chip active" data-cat="all">Все</button>
-        <button type="button" class="chip" data-cat="none">Без требований</button>
-        <button type="button" class="chip" data-cat="stat">Характеристика 13+</button>
-        <button type="button" class="chip" data-cat="skill">Владение навыком</button>
-        <button type="button" class="chip" data-cat="magic">Заклинания</button>
-        <button type="button" class="chip" data-cat="armor_weapon">Доспехи / Оружие</button>
-      </div>
-      <div class="filters-row view-row">
-        <span class="filter-label">Вид:</span>
-        <button type="button" class="chip active" data-view="cards">Карточки</button>
-        <button type="button" class="chip" data-view="list">Список</button>
-      </div>
-      <div class="feat-actions">
-        <button type="button" class="nav-btn" id="addFeatBtn">＋ Предложить черту</button>
-      </div>
+      <label class="field">Название на английском
+        <input type="text" name="en" maxlength="120">
+      </label>
+      <label class="field full">Предварительное условие
+        <input type="text" name="req" value="нет" maxlength="300" list="reqSuggest">
+        <span class="field-note">Для фильтров пишите так: «Сила 13+», «Ловкость 13+ или Интеллект 13+», «владение Атлетикой», «владение Лёгкими доспехами», «владение воинским оружием», «Способность накладывать хотя бы одно заклинание», «Раса: эльф», «Класс: воин». Без условия: «нет».</span>
+      </label>
+      <label class="field full">Описание черты
+        <textarea name="desc" required maxlength="20000"
+          placeholder="Обычный текст. Пустая строка создаёт новый абзац. Строки, начинающиеся с «- », превращаются в список."></textarea>
+        <span class="field-note">Фильтры «Владения» и «Бонус к хар-ке» определяются по тексту. Например: «Увеличьте значение Силы или Ловкости на 1», «Вы получаете владение одним навыком, инструментом или языком».</span>
+      </label>
     </div>
-    <form id="featEditor" class="feat-editor" hidden>
-      <h2>Предложить новую черту</h2>
-      <p class="editor-hint">Форма откроет страницу GitHub с готовым обращением. Нужен бесплатный аккаунт GitHub. После проверки черта появится на сайте у всех.</p>
-
-      <div class="feat-form-grid">
-        <label>
-          Название на русском
-          <input name="ru" required maxlength="120">
-        </label>
-
-        <label>
-          Название на английском
-          <input name="en" maxlength="120">
-        </label>
-
-        <label class="full-width">
-          Предварительное условие
-          <input name="req" value="нет" maxlength="300">
-        </label>
-
-        <label>
-          Категория требования
-          <select name="req_cat">
-            <option value="none">Без требований</option>
-            <option value="stat">Характеристика 13+</option>
-            <option value="skill">Владение навыком</option>
-            <option value="magic">Заклинания</option>
-            <option value="armor_weapon">Доспехи / Оружие</option>
-          </select>
-        </label>
-
-        <label class="full-width">
-          Описание черты
-          <textarea name="desc" required maxlength="20000"
-            placeholder="Обычный текст. Пустая строка создаёт новый абзац. Строки, начинающиеся с «- », превращаются в список."></textarea>
-        </label>
-      </div>
-
-      <div class="feat-actions">
-        <button type="submit" class="primary">Отправить на проверку</button>
-        <button type="button" id="cancelFeatBtn">Отмена</button>
-      </div>
-      <textarea id="fallbackBody" readonly hidden rows="8"></textarea>
-    </form>
-    <div class="alpha-bar" id="alphaBar"></div>
-
-    <div class="status-bar">
-      <div id="counterText">Показано черт: 48 из 48</div>
-      <div>Быстрый поиск: <strong>Ctrl+F</strong> или строка фильтра выше</div>
+    <datalist id="reqSuggest">
+      <option value="нет"></option>
+      <option value="Сила 13+"></option>
+      <option value="Ловкость 13+"></option>
+      <option value="Телосложение 13+"></option>
+      <option value="Интеллект 13+"></option>
+      <option value="Мудрость 13+"></option>
+      <option value="Харизма 13+"></option>
+      <option value="Сила 13+ или Ловкость 13+"></option>
+      <option value="Способность накладывать хотя бы одно заклинание"></option>
+      <option value="владение Лёгкими доспехами"></option>
+      <option value="владение Средними доспехами"></option>
+      <option value="владение Тяжёлыми доспехами"></option>
+      <option value="владение воинским оружием"></option>
+    </datalist>
+    <div class="editor-actions">
+      <button type="submit" class="btn primary">Отправить на проверку</button>
+      <button type="button" class="btn" id="cancelFeatBtn">Отмена</button>
     </div>
+    <textarea id="fallbackBody" readonly hidden rows="8"></textarea>
+  </form>
 
-    <div class="feats-layout" id="featsLayout" data-view="cards">
-      <div class="cards-grid" id="cardsGrid"></div>
-      <aside class="feat-detail" id="featDetail"></aside>
-    </div>
-  </section>
+  <div class="alpha-bar" id="alphaBar"></div>
 
-  <!-- Вкладка: Общие правила и обозначения -->
-  <section id="sec-rules" class="section">
-    <div class="rules-box">
-      <h2>Общие правила и обозначения</h2>
-      <p>Черты в сборнике отсортированы в алфавитном порядке по русскому названию; рядом в квадратных скобках указано оригинальное английское наименование.</p>
+  <div class="status-bar">
+    <div id="counterText">Загрузка…</div>
+    <div>Быстрый поиск: <strong>Ctrl+F</strong> или строка фильтра выше</div>
+  </div>
 
-      <h3>Предварительные условия</h3>
-      <p>Чтобы выбрать черту, персонаж должен соответствовать всем указанным в ней предварительным условиям на момент её получения. Если персонаж лишается соответствия предварительному условию черты, он не может использовать преимущества этой черты до тех пор, пока снова не начнёт соответствовать требованию.</p>
-
-      <h3>Повторный выбор черт</h3>
-      <p>Каждую черту можно выбрать только один раз, если в её описании прямо не указано иное (например, <em>«Воинский адепт»</em>, <em>«Одарённый»</em>, <em>«Стихийный адепт»</em> или <em>«Тактическая Подготовка»</em>).</p>
-
-      <h3>Обозначения и сокращения</h3>
-      <ul>
-        <li><strong>КД</strong> — Класс Доспеха.</li>
-        <li><strong>БМ</strong> — бонус мастерства.</li>
-        <li><strong>СЛ / Сл</strong> — сложность проверки или спасброска.</li>
-        <li><strong>ПО</strong> — показатель опасности существа; <strong>Ур.</strong> — уровень персонажа.</li>
-        <li><strong>ЗМ</strong> — золотые монеты.</li>
-        <li><strong>к4, к6, к8, к10, к12, к20</strong> — игральные кости с соответствующим количеством граней.</li>
-        <li><strong>Состояния и термины</strong> (<em>Ничком, Врасплох, Недееспособны, Дееспособным, Захват, Толчок, Слабо Заслонены, Укрытие Наполовину / на Три Четверти</em>) — применяются согласно базовым правилам боя и состояний.</li>
-      </ul>
-
-      <h3>Ссылки на сторонние классы и механики</h3>
-      <p>Отдельные черты из сборника ссылаются на дополнительные механики и классы (например, <em>«Военачальник»</em>, <em>«Изобретатель»</em>, <em>«Приём Взбодрись»</em>, <em>«Приём Создание простого яда»</em>) — используйте соответствующие правила вашей игровой кампании.</p>
-    </div>
-  </section>
+  <div class="feats-layout" id="featsLayout" data-view="cards">
+    <div class="cards-grid" id="cardsGrid"></div>
+    <aside class="feat-detail" id="featDetail"></aside>
+  </div>
 </main>
 
 <footer>
@@ -718,8 +464,137 @@ const GITHUB_REPO = '';
 // Длинные ссылки браузеры режут, поэтому длинный текст передаётся через буфер обмена
 const MAX_URL_LENGTH = 7000;
 
-const allowedCategories = new Set(['none', 'stat', 'skill', 'magic', 'armor_weapon']);
 let FEATS = [];
+
+// ---------- Автоматическое определение тегов для фильтров ----------
+// Структуру feats.json менять не нужно: теги вычисляются при загрузке из поля req и текста описания.
+const REQ_FILTERS = [
+  { id: 'none', label: 'Без требования' }, { id: 'caster', label: 'Заклинатель' },
+  { id: 'race', label: 'Раса' }, { id: 'class', label: 'Класс' },
+  { id: 'skill', label: 'Навык' }, { id: 'armor', label: 'Доспехи' }, { id: 'weapon', label: 'Оружие' },
+  { id: 'str', label: 'Сила' }, { id: 'dex', label: 'Ловкость' }, { id: 'con', label: 'Телосложение' },
+  { id: 'int', label: 'Интеллект' }, { id: 'wis', label: 'Мудрость' }, { id: 'cha', label: 'Харизма' }
+];
+const PROF_FILTERS = [
+  { id: 'skill', label: 'Навык' }, { id: 'tool', label: 'Инструмент' }, { id: 'weapon', label: 'Оружие' },
+  { id: 'armor', label: 'Броня' }, { id: 'language', label: 'Язык' }
+];
+const ASI_FILTERS = [
+  { id: 'str', label: '+1 Сила' }, { id: 'dex', label: '+1 Ловкость' }, { id: 'con', label: '+1 Телосложение' },
+  { id: 'int', label: '+1 Интеллект' }, { id: 'wis', label: '+1 Мудрость' }, { id: 'cha', label: '+1 Харизма' },
+  { id: 'any', label: '+1 Любая' }
+];
+const ROLE_FILTERS = [
+  { id: 'melee', label: 'Ближний бой' }, { id: 'ranged', label: 'Дальний бой' },
+  { id: 'magic', label: 'Магия и заклинания' }, { id: 'defense', label: 'Защита и выживание' },
+  { id: 'social', label: 'Навыки и социалка' }, { id: 'mobility', label: 'Мобильность' }
+];
+
+// Все регулярные выражения работают с текстом в нижнем регистре и с «е» вместо «ё»
+const NOT_CYR = '(?:^|[^а-я])';
+const STAT_RE = {
+  str: new RegExp(`${NOT_CYR}сил(?:а|ы|е|у|ой|ою)(?![а-я])`),
+  dex: /ловкост[а-я]*/,
+  con: /телосложени[а-я]*/,
+  int: /интеллект[а-я]*/,
+  wis: /мудрост[а-я]*/,
+  cha: /харизм[а-я]*/
+};
+const STAT_IDS = Object.keys(STAT_RE);
+
+// Навыки, названия которых не путаются с другими словами
+const SKILL_STRICT = /акробатик|атлетик|анализ|восприят|выживан|выступлен|запугиван|ловкост[а-я]* рук|скрытн|медицин|обман|проницательн|расследован|убеждени|уход за животными|навык/;
+// Названия навыков, похожие на обычные слова: считаем навыком, только если рядом «владение»
+const SKILL_LOOSE = /владени[а-я]*\s+(?:навык[а-я]*\s+)?(?:истори[яиейю]|маги[яиейю]|религи[яиейю]|природ[аыеуой]+)/;
+
+const REQ_RULES = {
+  caster: /заклинани|заклинател|накладыва|колдовств|магическ/,
+  race: new RegExp(`${NOT_CYR}(?:раса|расы|расой|расу|расе)(?![а-я])|эльф|дварф|гном|полурослик|полуэльф|полуорк|тифлинг|драконорожд|аасимар|голиаф|табакси|кенку|тритон|гоблин|орк(?![а-я])|фирболг|кобольд|ящеролюд|минотавр|сатир|генази|эладрин|кентавр|леонин`),
+  class: /класс[а-я]*|варвар|(?:^|[^а-я])бард|жрец|друид|воин(?:а|у|ом|е|ов)?(?![а-я])|монах|паладин|следопыт|(?:^|[^а-я])плут(?![а-я])|чародей|колдун|волшебник|изобретател/,
+  armor: new RegExp(`доспех|${NOT_CYR}брон[яиеюй]+(?![а-я])|щит`),
+  weapon: /оруж/
+};
+
+const ROLE_RULES = {
+  melee: new RegExp(`рукопашн|ближн[а-я]* бо|ближнего боя|древков|двуруч|тяжел[а-я]+ оружи|одноруч|дуэл|${NOT_CYR}цеп(?:а|у|ом|ы|ов)?(?![а-я])|захват|сбива[а-я]+ с ног|ничком|драчун|борец|толчок`),
+  ranged: new RegExp(`дальнобойн|дальнего боя|дальн[а-я]+ атак|${NOT_CYR}лук(?:а|у|ом|и|ов)?(?![а-я])|арбалет|стрел|метательн|боеприпас|выстрел`),
+  magic: new RegExp(`заклинани|заклинател|колдовств|ячейк|заговор|концентрац|метамаги|магическ|чародейств|${NOT_CYR}маги[яией]*(?![а-я])|${NOT_CYR}маг(?:а|у|ом|и|ов)?(?![а-я])`),
+  defense: new RegExp(`класс доспеха|${NOT_CYR}кд(?![а-я])|сопротивлен|невосприимчив|иммунитет|${NOT_CYR}хит(?:ы|ов|ам|ами|ах|а|у)?(?![а-я])|лечени|исцелен|выносливост|доспех|щит|оборон|преимуществ[а-я]* на (?:все )?спасбросок|владени[а-я]* спасбросками`),
+  social: /навык|убеждени|обман|запугиван|выступлен|проницательн|расследован|восприят|инструмент|язык|лидер|ремесл|воровск|переговор/,
+  mobility: /скорост|перемещ|рывок|прыжок|прыжк|лазани|плаван|полет|телепорт|подвижн|передвижен|не провоцир/
+};
+
+// Текст без разметки и без регистра. Конец абзаца, пункта и строки таблицы становится точкой.
+function flatText(html) {
+  return String(html)
+    .replace(/<\/(?:p|li|tr|h\d|div)>/gi, '. ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .trim();
+}
+
+function splitSentences(text) {
+  return text.split(/[.!?]+\s*/).map(s => s.trim()).filter(Boolean);
+}
+
+function detectRequirements(req) {
+  const text = flatText(req);
+  const ids = new Set();
+  if (!text || /^(?:нет|-|—|–|без требований?|не требуется|отсутствует)$/.test(text)) {
+    ids.add('none');
+    return ids;
+  }
+  Object.entries(REQ_RULES).forEach(([id, re]) => { if (re.test(text)) ids.add(id); });
+  if (SKILL_STRICT.test(text) || SKILL_LOOSE.test(text)) ids.add('skill');
+
+  // «Ловкость рук» — это навык, а не характеристика
+  const statText = text.replace(/ловкост[а-я]* рук/g, ' ');
+  STAT_IDS.forEach(id => { if (STAT_RE[id].test(statText)) ids.add(id); });
+  return ids;
+}
+
+// Что черта даёт: «Вы получаете владение ...»
+function detectProficiencies(description) {
+  const ids = new Set();
+  const sentences = splitSentences(flatText(description));
+  const grants = sentences.filter(s => /владени|владеть/.test(s) && /получа|приобрета|обрета|овладева|начина/.test(s));
+
+  grants.forEach(s => {
+    if (SKILL_STRICT.test(s) || SKILL_LOOSE.test(s)) ids.add('skill');
+    if (/инструмент|набор[а-я]*\s/.test(s)) ids.add('tool');
+    if (/оруж/.test(s)) ids.add('weapon');
+    if (/доспех|брон[яиеюй]+(?![а-я])|щит/.test(s)) ids.add('armor');
+    if (/язык/.test(s)) ids.add('language');
+  });
+  // «Вы изучаете один язык по вашему выбору»
+  sentences.forEach(s => { if (/(?:получа|изуча|выучива|приобрета)[а-я]*[^.]{0,40}язык/.test(s)) ids.add('language'); });
+  return ids;
+}
+
+// «Увеличьте значение Силы на 1», «значение Силы или Ловкости на 1», «+1 к Мудрости»
+function detectAsi(description) {
+  const ids = new Set();
+  splitSentences(flatText(description)).forEach(s => {
+    const raise = /увелич|повыс|повыш|прибав/.test(s) && /на\s+1(?![\d])|\+\s*1(?![\d])|на единиц/.test(s) && /значени|характеристик/.test(s);
+    const plusOne = /\+\s*1\s+к\s+(?:значени[а-я]*\s+)?(?:сил|ловк|телос|интел|мудр|харизм)/.test(s);
+    if (!raise && !plusOne) return;
+
+    const stats = STAT_IDS.filter(id => STAT_RE[id].test(s.replace(/ловкост[а-я]* рук/g, ' ')));
+    if (stats.length) stats.forEach(id => ids.add(id));
+    else if (/характеристик/.test(s) && /(?:любой|любую|одн[а-я]+|выбранн[а-я]+|по вашему выбору)/.test(s)) ids.add('any');
+  });
+  return ids;
+}
+
+function detectRoles(name, req, description) {
+  const text = flatText(`${name}. ${req}. ${description}`);
+  const ids = new Set();
+  Object.entries(ROLE_RULES).forEach(([id, re]) => { if (re.test(text)) ids.add(id); });
+  return ids;
+}
 
 function getRepo() {
   if (GITHUB_REPO.trim()) return GITHUB_REPO.trim();
@@ -736,13 +611,21 @@ async function loadFeats() {
 
   FEATS = data
     .filter(item => item && item.ru && item.desc)
-    .map(item => ({
-      ru: String(item.ru),
-      en: String(item.en || ''),
-      req: String(item.req || 'нет'),
-      req_cat: allowedCategories.has(item.req_cat) ? item.req_cat : 'none',
-      desc: String(item.desc)
-    }));
+    .map(item => {
+      const feat = {
+        ru: String(item.ru),
+        en: String(item.en || ''),
+        req: String(item.req || 'нет'),
+        desc: String(item.desc)
+      };
+      feat.tags = {
+        reqs: detectRequirements(feat.req),
+        profs: detectProficiencies(feat.desc),
+        asi: detectAsi(feat.desc),
+        roles: detectRoles(feat.ru, feat.req, feat.desc)
+      };
+      return feat;
+    });
 }
 
 function escapeHtml(value) {
@@ -755,12 +638,15 @@ function escapeHtml(value) {
   })[char]);
 }
 
-let state = {
-  query: '',
-  category: 'all',
-  letter: 'ALL',
-  deep: false
-};
+function emptyState() {
+  return {
+    query: '',
+    letter: 'ALL',
+    deep: false,
+    reqs: new Set(), profs: new Set(), asi: new Set(), roles: new Set()
+  };
+}
+let state = emptyState();
 
 const cardsGrid = document.getElementById('cardsGrid');
 const searchInput = document.getElementById('searchInput');
@@ -769,6 +655,7 @@ const counterText = document.getElementById('counterText');
 const alphaBar = document.getElementById('alphaBar');
 const featsLayout = document.getElementById('featsLayout');
 const featDetail = document.getElementById('featDetail');
+const deepSearch = document.getElementById('deepSearch');
 
 let viewMode = 'cards';
 try { viewMode = localStorage.getItem('dnd-feat-view') === 'list' ? 'list' : 'cards'; } catch {}
@@ -888,7 +775,7 @@ function featCardHtml(feat, { back = false } = {}) {
   const index = FEATS.indexOf(feat);
   return `
     <article class="feat-card">
-      ${back ? '<button type="button" class="detail-back" data-close-detail>← К списку</button>' : ''}
+      ${back ? '<button type="button" class="btn detail-back" data-close-detail>← К списку</button>' : ''}
       <div class="feat-header">
         <h2 class="feat-title">${escapeHtml(feat.ru)}</h2>
       </div>
@@ -898,8 +785,8 @@ function featCardHtml(feat, { back = false } = {}) {
       </div>
       <div class="feat-body">${feat.desc}</div>
       <div class="feat-actions">
-        <button type="button" class="copy-feat-btn" data-copy-feat="${index}">Скопировать</button>
-        <button type="button" data-request-delete="${index}">Предложить удаление</button>
+        <button type="button" class="btn" data-copy-feat="${index}">Скопировать</button>
+        <button type="button" class="btn" data-request-delete="${index}">Предложить удаление</button>
       </div>
     </article>
   `;
@@ -1060,6 +947,60 @@ function getSearchIndex(feat) {
   return idx;
 }
 
+// ---------- Фильтры-плашки ----------
+// Внутри одной группы выбранные плашки работают как «или», между группами как «и».
+const FILTER_GROUPS = [
+  { key: 'reqs', box: 'reqChips', filters: REQ_FILTERS },
+  { key: 'profs', box: 'profChips', filters: PROF_FILTERS },
+  { key: 'asi', box: 'asiChips', filters: ASI_FILTERS },
+  { key: 'roles', box: 'roleChips', filters: ROLE_FILTERS }
+];
+
+function activeFilterCount() {
+  return FILTER_GROUPS.reduce((sum, group) => sum + state[group.key].size, 0);
+}
+
+function updateFiltersSummary() {
+  const count = activeFilterCount();
+  document.getElementById('filtersSummary').textContent = count ? `Фильтры (${count})` : 'Фильтры';
+}
+
+function buildFilters() {
+  FILTER_GROUPS.forEach(group => {
+    const box = document.getElementById(group.box);
+    box.innerHTML = '';
+
+    group.filters.forEach(filter => {
+      const total = FEATS.filter(feat => feat.tags[group.key].has(filter.id)).length;
+
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip' + (total === 0 ? ' zero' : '');
+      chip.textContent = filter.label;
+      chip.dataset.group = group.key;
+      chip.dataset.value = filter.id;
+      chip.title = total === 0 ? 'Пока нет черт с таким тегом' : `Черт: ${total}`;
+
+      chip.addEventListener('click', () => {
+        const set = state[group.key];
+        if (set.has(filter.id)) set.delete(filter.id); else set.add(filter.id);
+        chip.classList.toggle('active', set.has(filter.id));
+        updateFiltersSummary();
+        render();
+      });
+      box.appendChild(chip);
+    });
+  });
+}
+
+function syncFilterUi() {
+  document.querySelectorAll('.chip[data-group]').forEach(chip => {
+    chip.classList.toggle('active', state[chip.dataset.group].has(chip.dataset.value));
+  });
+  document.querySelectorAll('.alpha-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+  updateFiltersSummary();
+}
+
 function render() {
   const tokens = words(state.query);
 
@@ -1067,7 +1008,10 @@ function render() {
   const rank = new Map();
 
   const filtered = FEATS.filter(feat => {
-    if (state.category !== 'all' && feat.req_cat !== state.category) return false;
+    for (const group of FILTER_GROUPS) {
+      const selected = state[group.key];
+      if (selected.size && ![...selected].some(id => feat.tags[group.key].has(id))) return false;
+    }
     if (state.letter !== 'ALL' && feat.ru[0].toUpperCase() !== state.letter) return false;
     if (tokens.length === 0) return true;
 
@@ -1107,34 +1051,35 @@ function render() {
   }
 }
 
-// Обработчики поиска и фильтров
+// Обработчики поиска и сброса
 searchInput.addEventListener('input', (e) => {
   state.query = e.target.value;
   render();
 });
 
-const deepSearch = document.getElementById('deepSearch');
 deepSearch.addEventListener('change', () => {
   state.deep = deepSearch.checked;
   render();
 });
 
-document.querySelectorAll('.chip[data-cat]').forEach(chip => {
-  chip.addEventListener('click', () => {
-    document.querySelectorAll('.chip[data-cat]').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    state.category = chip.dataset.cat;
-    render();
-  });
-});
-
 resetBtn.addEventListener('click', () => {
-  state = { query: '', category: 'all', letter: 'ALL', deep: false };
+  state = emptyState();
   searchInput.value = '';
   deepSearch.checked = false;
-  document.querySelectorAll('.chip[data-cat]').forEach(c => c.classList.toggle('active', c.dataset.cat === 'all'));
-  document.querySelectorAll('.alpha-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+  syncFilterUi();
   render();
+});
+
+// Фильтры сворачиваются; состояние запоминается (без сохранённого выбора: открыты на широком экране)
+const filtersBox = document.getElementById('filtersBox');
+let savedFilters = null;
+try { savedFilters = localStorage.getItem('dnd-feat-filters'); } catch {}
+filtersBox.open = savedFilters ? savedFilters === 'open' : window.innerWidth > 700;
+filtersBox.querySelector('summary').addEventListener('click', () => {
+  // после клика состояние details уже изменилось
+  setTimeout(() => {
+    try { localStorage.setItem('dnd-feat-filters', filtersBox.open ? 'open' : 'closed'); } catch {}
+  }, 0);
 });
 
 // === Предложение новой черты через GitHub Issues ===
@@ -1160,12 +1105,11 @@ document.getElementById('addFeatBtn').addEventListener('click', () => {
 
 document.getElementById('cancelFeatBtn').addEventListener('click', closeFeatEditor);
 
-function buildIssueBody({ ru, en, req, req_cat, desc }) {
+function buildIssueBody({ ru, en, req, desc }) {
   return [
     '### Название на русском', ru, '',
     '### Название на английском', en || '-', '',
     '### Предварительное условие', req, '',
-    '### Категория', req_cat, '',
     '### Описание', desc
   ].join('\n');
 }
@@ -1178,7 +1122,6 @@ featEditor.addEventListener('submit', event => {
     ru: String(formData.get('ru') ?? '').trim(),
     en: String(formData.get('en') ?? '').trim(),
     req: String(formData.get('req') ?? '').trim() || 'нет',
-    req_cat: allowedCategories.has(formData.get('req_cat')) ? formData.get('req_cat') : 'none',
     desc: String(formData.get('desc') ?? '').trim()
   };
 
@@ -1225,30 +1168,6 @@ featEditor.addEventListener('submit', event => {
     });
 });
 
-// Переключение вкладок с поддержкой хэша URL (#rules / #feats)
-function switchTab(tabName) {
-  const target = tabName === 'rules' ? 'rules' : 'feats';
-  document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === target);
-  });
-  document.querySelectorAll('.section').forEach(sec => {
-    sec.classList.toggle('active', sec.id === 'sec-' + target);
-  });
-}
-
-document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    const tab = btn.dataset.tab;
-    history.replaceState(null, '', '#' + tab);
-    switchTab(tab);
-  });
-});
-
-window.addEventListener('hashchange', () => {
-  switchTab(location.hash.replace('#', ''));
-});
-
 // Переключение светлой/тёмной темы
 const themeToggle = document.getElementById('themeToggle');
 themeToggle.addEventListener('click', () => {
@@ -1270,17 +1189,17 @@ window.addEventListener('resize', updateHeaderOffset);
 window.addEventListener('load', updateHeaderOffset);
 
 // Запуск
-if (location.hash) switchTab(location.hash.replace('#', ''));
-
 applyViewUi();
 cardsGrid.innerHTML = '<div class="empty-state">Загрузка черт…</div>';
 loadFeats()
   .then(() => {
+    buildFilters();
     initAlpha();
     render();
   })
   .catch(error => {
     console.error('Не удалось загрузить feats.json:', error);
+    counterText.textContent = '';
     cardsGrid.innerHTML =
       '<div class="empty-state">Не удалось загрузить список черт (feats.json). Если вы открыли файл прямо с диска, запустите сайт через GitHub Pages или локальный сервер.</div>';
   });
